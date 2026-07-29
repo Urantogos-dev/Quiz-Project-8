@@ -9,38 +9,17 @@ datasource db {
 }
 
 model articles {
-  id      Int     @id @default(autoincrement())
-  title   String?
-  content String?
-}
-
-model departments {
-  id        Int         @id @default(autoincrement())
-  name      String?     @db.VarChar(100)
-  employees employees[]
-}
-
-model employees {
-  id           Int          @id @default(autoincrement())
-  firstname    String?      @db.VarChar(50)
-  lastname     String?      @db.VarChar(50)
-  age          Int?
-  gender       String?      @db.VarChar(10)
-  departmentid Int?
-  position     String?      @db.VarChar(100)
-  hiredate     DateTime?    @db.Date
-  departments  departments? @relation(fields: [departmentid], references: [id], onDelete: NoAction, onUpdate: NoAction)
-}
-
-model projects {
-  id          Int     @id @default(autoincrement())
-  title       String? @db.VarChar(100)
-  description String?
-  leaderid    Int?
+  id        Int      @id @default(autoincrement())
+  title     String?
+  content   String?
+  userId    String?
+  createdAt DateTime @default(now())
 }
 
 model quiz {
-  id       Int     @id @default(autoincrement())
-  question String?
-  answer   String?
+  id        Int      @id @default(autoincrement())
+  question  String?
+  answer    String?
+  userId    String?
+  createdAt DateTime @default(now())
 }

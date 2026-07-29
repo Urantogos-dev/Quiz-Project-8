@@ -1,39 +1,58 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
 
 export async function GET() {
   try {
-    const articles = await prisma.articles.findMany({});
-    return Response.json(articles, { status: 200 });
+    const { userId } = await auth();
+
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const articles = await prisma.articles.findMany({
+      where: {
+        userId,
+      },
+      orderBy: {
+        id: "desc",
+      },
+    });
+
+    return NextResponse.json(articles);
   } catch (error) {
-    return Response.json({ error: "failed to fetch" }, { status: 500 });
+    console.error(error);
+    return NextResponse.json(
+      { error: "Failed to fetch articles" },
+      { status: 500 },
+    );
   }
 }
 
-// import { query } from "@/lib/connectDB";
-// import { NextResponse } from "next/server";
-
-// export const GET = async () => {
-//   try {
-//     const res = await query("SELECT * FROM articles");
-//     return NextResponse.json(res.rows);
-//   } catch (error) {
-//     console.log(error, "errror");
-//   }
-// };
-
-export const POST = async (req: Request) => {
-  const body = await req.json();
-  const { title } = body;
+export async function POST(req: Request) {
   try {
-    const res = await prisma.articles.create({
-     data:{
-      title:title
-     } 
+    const { userId } = await auth();
+
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { title, content } = await req.json();
+
+    const article = await prisma.articles.create({
+      data: {
+        title,
+        content,
+        userId,
+      },
     });
 
-    return Response.json(res);
+    return NextResponse.json(article);
   } catch (error) {
-    console.error(error, "error!!!");
+    console.error(error);
+    return NextResponse.json(
+      { error: "Failed to create article" },
+      { status: 500 },
+    );
   }
-};
+}

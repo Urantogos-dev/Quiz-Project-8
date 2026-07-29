@@ -1,9 +1,7 @@
-
-
-
-
 "use client";
-import { Calendar, Home, Inbox, Search, Settings } from "lucide-react";
+
+import { useEffect, useState } from "react";
+import { ArticleType } from "@/lib/type";
 
 import {
   Sidebar,
@@ -15,38 +13,55 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { useEffect, useState } from "react";
-import { ArticleType } from "@/lib/type";
 
 export function AppSidebar() {
   const [history, setHistory] = useState<ArticleType[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+
   const getArticles = async () => {
-    const res = await fetch("/api/articles");
-    const result = await res.json();
-    console.log(result, "history title");
-    setHistory(result);
+    try {
+      setLoading(true);
+      const res = await fetch("/api/articles");
+
+      if (!res.ok) return;
+
+      const data = await res.json();
+
+      if (Array.isArray(data)) {
+        setHistory(data);
+      }
+    } catch (error) {
+      console.error("Failed to fetch articles history:", error);
+    } finally {
+      setLoading(false);
+    }
   };
+
   useEffect(() => {
     getArticles();
   }, []);
+
   return (
-    <Sidebar collapsible="icon" className="">
-      <SidebarContent className="mt-20  ">
+    <Sidebar collapsible="icon">
+      <SidebarContent className="mt-20">
         <SidebarGroup>
-          <SidebarGroupLabel>Application</SidebarGroupLabel>
+          <SidebarGroupLabel>History</SidebarGroupLabel>
+
           <SidebarGroupContent>
             <SidebarMenu>
-              {history.map((item) => (
-                <SidebarMenuItem key={item.id}>
-                  <SidebarMenuButton asChild>
-                    <p>{item.title}</p>
-                    {/* <a href={item.url}>
-                      <item.icon />
-                      <span>{item.title}</span>
-                    </a> */}
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {loading ? (
+                <div className="p-2 text-xs text-gray-400">Loading...</div>
+              ) : history.length === 0 ? (
+                <div className="p-2 text-xs text-gray-400">No history yet</div>
+              ) : (
+                history.map((item) => (
+                  <SidebarMenuItem key={item.id}>
+                    <SidebarMenuButton tooltip={item.title}>
+                      <span className="truncate">{item.title}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))
+              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
