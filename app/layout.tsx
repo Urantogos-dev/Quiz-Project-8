@@ -1,13 +1,7 @@
-
 import { type Metadata } from "next";
-import {
-  ClerkProvider,
-} from "@clerk/nextjs";
+import { ClerkProvider } from "@clerk/nextjs";
 import { Geist, Geist_Mono } from "next/font/google";
-import Navbar from "@/components/Navbar";
 import "@/app/globals.css";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { AppSidebar } from "@/components/AppSidebar";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -37,18 +31,7 @@ export default function RootLayout({
         <body
           className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         >
-          <Navbar />
-
-          <SidebarProvider>
-            <div className="flex mt-22">
-              <AppSidebar />
-              <SidebarTrigger className=" items-center flex justify-center " />
-            </div>
-
-            <main className="w-full  flex justify-center items-center ">
-              {children}
-            </main>
-          </SidebarProvider>
+          {children}
         </body>
       </html>
     </ClerkProvider>

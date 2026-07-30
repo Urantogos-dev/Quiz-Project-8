@@ -16,7 +16,8 @@ export const POST = async (req: Request) => {
 
     const result = await ai.models.generateContent({
       model: "gemini-2.5-flash",
-      contents: `Please provide a concise summary of the following article: ${content}`,
+      contents: `Please provide a concise summary of the following article: "${content}". 
+      IMPORTANT: You MUST respond in the EXACT SAME language as the provided article (e.g., if the article is in Mongolian, summarize in Mongolian; if in English, summarize in English).`,
     });
 
     const summary = result?.candidates?.[0]?.content?.parts?.[0]?.text;

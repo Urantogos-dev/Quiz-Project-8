@@ -26,9 +26,6 @@ export const StepThree = ({ quiz, articleId, onResetAll }: StepThreeProps) => {
 
   const handleSelectOption = (optIdx: number) => {
     setSelectedOption(optIdx);
-    console.log(
-      `[Алхам ${currentIndex + 1}] Сонгосон вариант: Option ${optIdx + 1} ("${currentQuestion.options[optIdx]}")`,
-    );
   };
 
   const handleNextQuestion = () => {
@@ -37,19 +34,6 @@ export const StepThree = ({ quiz, articleId, onResetAll }: StepThreeProps) => {
       return;
     }
 
-    const correctAnswerIdx = parseInt(currentQuestion.answer, 10);
-    const isCorrect = selectedOption === correctAnswerIdx;
-
-    console.log(`--- [Асуулт ${currentIndex + 1} Шалгалт] ---`);
-    console.log(`Асуулт: "${currentQuestion.question}"`);
-    console.log(
-      `Хэрэглэгчийн хариулт: Index ${selectedOption} (${currentQuestion.options[selectedOption]})`,
-    );
-    console.log(
-      `Зөв хариулт: Index ${correctAnswerIdx} (${currentQuestion.options[correctAnswerIdx]})`,
-    );
-    console.log(`Үр дүн: ${isCorrect ? "✅ ЗӨВ" : "❌ БУРУУ"}`);
-
     const updatedAnswers = [...userAnswers, selectedOption];
     setUserAnswers(updatedAnswers);
     setSelectedOption(null);
@@ -57,31 +41,7 @@ export const StepThree = ({ quiz, articleId, onResetAll }: StepThreeProps) => {
     if (currentIndex + 1 < quiz.length) {
       setCurrentIndex((prev) => prev + 1);
     } else {
-      console.log("=== ТЕСТ ДУУСЛАА ===");
-      console.log("Нийт цуглуулсан хариултууд:", updatedAnswers);
       setIsFinished(true);
-    }
-  };
-
-  const handleSaveQuiz = async () => {
-    setSaving(true);
-    try {
-      const res = await fetch("/api/quiz/save", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ quiz, articleId, userAnswers }),
-      });
-
-      if (res.ok) {
-        alert("Quiz saved successfully to database!");
-      } else {
-        alert("Failed to save quiz.");
-      }
-    } catch (error) {
-      console.error(error);
-      alert("Error while saving quiz.");
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -92,132 +52,162 @@ export const StepThree = ({ quiz, articleId, onResetAll }: StepThreeProps) => {
   };
 
   if (!isFinished && currentQuestion) {
+    const progressPercent = Math.round(
+      ((currentIndex + 1) / quiz.length) * 100,
+    );
+
     return (
-      <div className="w-full flex flex-col p-4  gap-6">
-        <div className="flex justify-between items-center text-sm text-gray-500 font-semibold">
-          <span>
-            Асуулт {currentIndex + 1} / {quiz.length}
-          </span>
-          <span>
-            Прогресс: {Math.round(((currentIndex + 1) / quiz.length) * 100)}%
-          </span>
+      <div className="w-full max-w-2xl mx-auto my-6 flex flex-col p-6 gap-5 bg-white rounded-xl border border-slate-200/80 shadow-sm">
+        <div className="flex flex-col gap-1.5">
+          <div className="flex justify-between items-center text-xs font-semibold text-slate-400">
+            <span>
+              Асуулт {currentIndex + 1} / {quiz.length}
+            </span>
+            <span>{progressPercent}%</span>
+          </div>
+          <div className="w-full bg-slate-100 h-1 rounded-full overflow-hidden">
+            <div
+              className="bg-indigo-600 h-full transition-all duration-300 ease-out"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
         </div>
 
-        <div className="border p-5 rounded-md flex flex-col gap-4 bg-gray-50">
-          <h2 className="font-semibold text-lg text-gray-800">
-            {currentIndex + 1}. {currentQuestion.question}
+        <div className="flex flex-col gap-4 my-1">
+          <h2 className="font-semibold text-base text-slate-800 leading-snug">
+            <span className="text-indigo-600 mr-1.5">{currentIndex + 1}.</span>
+            {currentQuestion.question}
           </h2>
 
           <div className="flex flex-col gap-2">
             {currentQuestion.options.map((opt, optIdx) => {
               const isSelected = selectedOption === optIdx;
+              const optionLetters = ["A", "B", "C", "D", "E", "F"];
+
               return (
                 <div
                   key={optIdx}
                   onClick={() => handleSelectOption(optIdx)}
-                  className={`border p-3 rounded cursor-pointer transition ${
+                  className={`flex items-center gap-3 py-2.5 px-3.5 rounded-lg border text-sm transition-all cursor-pointer ${
                     isSelected
-                      ? "bg-blue-500 text-white border-blue-600 font-medium"
-                      : "bg-white hover:bg-blue-50 border-gray-200"
+                      ? "border-indigo-600 bg-indigo-50/40 text-indigo-950 font-medium"
+                      : "border-slate-200/70 bg-white hover:border-slate-300 hover:bg-slate-50/50 text-slate-700"
                   }`}
                 >
-                  {opt}
+                  <span
+                    className={`w-5 h-5 rounded text-[11px] font-bold flex items-center justify-center shrink-0 transition-colors ${
+                      isSelected
+                        ? "bg-indigo-600 text-white"
+                        : "bg-slate-100 text-slate-500"
+                    }`}
+                  >
+                    {optionLetters[optIdx] || optIdx + 1}
+                  </span>
+                  <span className="leading-snug">{opt}</span>
                 </div>
               );
             })}
           </div>
         </div>
 
-        <div className="flex justify-end">
+        <div className="flex justify-end pt-2 border-t border-slate-100">
           <Button
             onClick={handleNextQuestion}
             disabled={selectedOption === null}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-6"
+            className="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white px-5 py-2 text-xs rounded-lg font-medium transition-all shadow-sm"
           >
             {currentIndex + 1 === quiz.length
-              ? "Дуусгах & Нийт дүн харах"
+              ? "Дуусгах & Дүн харах"
               : "Дараагийн асуулт ➔"}
           </Button>
         </div>
       </div>
     );
   }
+
   const score = calculateScore();
 
   return (
-    <div className="w-full flex flex-col p-4 gap-6">
-      {/* Онооны самбар */}
-      <div className="bg-blue-50 border border-blue-200 p-6 rounded-xl text-center flex flex-col gap-2">
-        <h2 className="text-2xl font-bold text-blue-900">Тест дууслаа!</h2>
-        <p className="text-lg text-gray-700">
-          Та <span className="font-bold text-blue-600">{quiz.length}</span>{" "}
-          асуултаас <span className="font-bold text-green-600">{score}</span>{" "}
+    <div className="w-full max-w-2xl mx-auto my-6 flex flex-col p-6 gap-6 bg-white rounded-xl border border-slate-200/80 shadow-sm">
+      <div className="bg-slate-50 border border-slate-200/80 p-5 rounded-lg text-center flex flex-col items-center gap-1.5">
+        <span className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">
+          Тестийн Үр Дүн
+        </span>
+
+        <p className="text-sm text-slate-700">
+          Та нийт{" "}
+          <span className="font-semibold text-slate-900">{quiz.length}</span>{" "}
+          асуултаас{" "}
+          <span className="font-bold text-emerald-600 text-base">{score}</span>{" "}
           дээр нь зөв хариуллаа.
         </p>
       </div>
 
-      <h3 className="font-bold text-xl text-gray-800">
-        Дэлгэрэнгүй хариултууд:
-      </h3>
+      <div className="flex flex-col gap-3">
+        <h3 className="font-semibold text-xs text-slate-400 uppercase tracking-wider">
+          Дэлгэрэнгүй хариултууд
+        </h3>
 
-      <div className="flex flex-col gap-4">
-        {quiz.map((q, idx) => {
-          const userAns = userAnswers[idx];
-          const correctAns = parseInt(q.answer, 10);
-          const isCorrect = userAns === correctAns;
+        <div className="flex flex-col gap-2.5">
+          {quiz.map((q, idx) => {
+            const userAns = userAnswers[idx];
+            const correctAns = parseInt(q.answer, 10);
+            const isCorrect = userAns === correctAns;
 
-          return (
-            <div
-              key={idx}
-              className={`border p-4 rounded-lg flex flex-col gap-3 ${
-                isCorrect
-                  ? "border-green-300 bg-green-50/30"
-                  : "border-red-300 bg-red-50/30"
-              }`}
-            >
-              <div className="flex justify-between items-start">
-                <h4 className="font-semibold text-gray-900">
-                  {idx + 1}. {q.question}
-                </h4>
-                <span
-                  className={`text-xs px-2 py-1 rounded font-bold ${
-                    isCorrect
-                      ? "bg-green-200 text-green-800"
-                      : "bg-red-200 text-red-800"
-                  }`}
-                >
-                  {isCorrect ? "Зөв" : "Буруу"}
-                </span>
-              </div>
-
-              <div className="flex flex-col gap-1 text-sm">
-                <p className="text-gray-700">
-                  Таны сонголт:{" "}
+            return (
+              <div
+                key={idx}
+                className={`p-3.5 rounded-lg border flex flex-col gap-2 transition-all ${
+                  isCorrect
+                    ? "border-emerald-200/60 bg-emerald-50/20"
+                    : "border-rose-200/60 bg-rose-50/20"
+                }`}
+              >
+                <div className="flex justify-between items-start gap-3">
+                  <h4 className="font-medium text-slate-800 text-xs leading-relaxed">
+                    <span className="text-slate-400 font-normal mr-1">
+                      {idx + 1}.
+                    </span>
+                    {q.question}
+                  </h4>
                   <span
-                    className={
+                    className={`text-[10px] px-2 py-0.5 rounded font-bold shrink-0 ${
                       isCorrect
-                        ? "font-bold text-green-700"
-                        : "font-bold text-red-600"
-                    }
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-rose-100 text-rose-800"
+                    }`}
                   >
-                    {q.options[userAns] || "Сонгоогүй"}
+                    {isCorrect ? "Зөв" : "Буруу"}
                   </span>
-                </p>
-                {!isCorrect && (
-                  <p className="text-gray-700">
-                    Зөв хариулт:{" "}
-                    <span className="font-bold text-green-700">
-                      {q.options[correctAns]}
+                </div>
+
+                <div className="flex flex-col gap-0.5 text-[11px]">
+                  <p className="text-slate-500 flex items-center gap-1">
+                    <span>Таны сонголт:</span>
+                    <span
+                      className={`font-semibold ${
+                        isCorrect ? "text-emerald-700" : "text-rose-600"
+                      }`}
+                    >
+                      {q.options[userAns] || "Сонгоогүй"}
                     </span>
                   </p>
-                )}
+                  {!isCorrect && (
+                    <p className="text-slate-500 flex items-center gap-1">
+                      <span>Зөв хариулт:</span>
+                      <span className="font-semibold text-emerald-700">
+                        {q.options[correctAns]}
+                      </span>
+                    </p>
+                  )}
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
 
-      <div className="flex justify-between items-center mt-4">
+      <div className="flex justify-between items-center pt-3 border-t border-slate-100">
         <Button
           onClick={() => {
             setCurrentIndex(0);
@@ -226,13 +216,14 @@ export const StepThree = ({ quiz, articleId, onResetAll }: StepThreeProps) => {
             setSelectedOption(null);
           }}
           variant="outline"
+          className="border-slate-200 text-slate-600 text-xs rounded-lg px-4 py-2 font-medium"
         >
           Дахин өгөх 🔄
         </Button>
 
         <Button
           onClick={onResetAll}
-          className="bg-blue-600 hover:bg-blue-700 text-white"
+          className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs rounded-lg px-5 py-2 font-medium shadow-sm"
         >
           Шинээр эхлүүлэх ➕
         </Button>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ArticleType } from "@/lib/type";
+import { Trash2 } from "lucide-react";
 
 import {
   Sidebar,
@@ -41,6 +42,26 @@ export function AppSidebar() {
     getArticles();
   }, []);
 
+  const handleDelete = async (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+
+    if (!confirm("Энэ түүхийг устгах уу?")) return;
+
+    try {
+      const res = await fetch(`/api/articles/${id}`, {
+        method: "DELETE",
+      });
+
+      if (res.ok) {
+        setHistory((prev) => prev.filter((item) => item.id !== id));
+      } else {
+        alert("Устгахад алдаа гарлаа");
+      }
+    } catch (error) {
+      console.error("Delete error:", error);
+    }
+  };
+
   return (
     <Sidebar collapsible="icon">
       <SidebarContent className="mt-20">
@@ -55,10 +76,20 @@ export function AppSidebar() {
                 <div className="p-2 text-xs text-gray-400">No history yet</div>
               ) : (
                 history.map((item) => (
-                  <SidebarMenuItem key={item.id}>
-                    <SidebarMenuButton tooltip={item.title}>
+                  <SidebarMenuItem
+                    key={item.id}
+                    className="group/item relative"
+                  >
+                    <SidebarMenuButton tooltip={item.title} className="pr-8">
                       <span className="truncate">{item.title}</span>
                     </SidebarMenuButton>
+                    <button
+                      onClick={(e) => handleDelete(e, item.id)}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-red-500 opacity-0 group-hover/item:opacity-100 transition-opacity rounded-md hover:bg-gray-100"
+                      title="Delete"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </SidebarMenuItem>
                 ))
               )}
